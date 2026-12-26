@@ -1,0 +1,6 @@
+{
+  "name": "MNS – Digital Notice Board",
+  "description": "Real-time 16:9 TV/kiosk digital notice board for the Maldives National Service Training School (Lhaviyani Atoll, Maldives) with live Firestore sync, announcements, upcoming events, Soldier of the Month honors, weekly photos, and admin controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

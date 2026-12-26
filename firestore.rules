@@ -1,0 +1,308 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Global Hardened Helpers
+    // ------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isRootAdmin() {
+      return isVerifiedEmail() && request.auth.token.email == 'taqwatraveller@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'taqwatraveller@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // ------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // ------------------------------------------------------------------
+    function isValidBoardMeta(data) {
+      return data.keys().hasAll(['carouselIntervalSec', 'autoRefreshMinutes', 'updatedAt', 'updatedByUid']) &&
+        data.keys().hasOnly([
+          'customLogoDataUrl',
+          'carouselIntervalSec',
+          'autoRefreshMinutes',
+          'sheetsCsvUrl',
+          'marqueeNote',
+          'updatedAt',
+          'updatedByUid'
+        ]) &&
+        isOptionalString(data, 'customLogoDataUrl', 200000) &&
+        data.carouselIntervalSec is number &&
+        data.carouselIntervalSec >= 3 &&
+        data.carouselIntervalSec <= 60 &&
+        data.autoRefreshMinutes is number &&
+        data.autoRefreshMinutes >= 1 &&
+        data.autoRefreshMinutes <= 60 &&
+        isOptionalString(data, 'sheetsCsvUrl', 1000) &&
+        isOptionalString(data, 'marqueeNote', 400) &&
+        data.updatedAt is timestamp &&
+        data.updatedByUid is string &&
+        data.updatedByUid.size() >= 1 &&
+        data.updatedByUid.size() <= 128 &&
+        data.updatedByUid == request.auth.uid;
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll(['title', 'tone', 'createdAt', 'updatedAt', 'ownerId']) &&
+        data.keys().hasOnly(['title', 'body', 'tone', 'createdAt', 'updatedAt', 'ownerId']) &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 160 &&
+        isOptionalString(data, 'body', 800) &&
+        data.tone is string &&
+        (data.tone == 'green' || data.tone == 'red') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128;
+    }
+
+    function isValidEvent(data) {
+      return data.keys().hasAll(['title', 'date', 'createdAt', 'updatedAt', 'ownerId']) &&
+        data.keys().hasOnly(['title', 'date', 'time', 'details', 'createdAt', 'updatedAt', 'ownerId']) &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 160 &&
+        data.date is string &&
+        data.date.size() == 10 &&
+        data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        isOptionalString(data, 'time', 10) &&
+        isOptionalString(data, 'details', 400) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128;
+    }
+
+    function isValidRank(rank) {
+      return rank is string && (
+        rank == 'Private' ||
+        rank == 'Lance Corporal' ||
+        rank == 'Corporal' ||
+        rank == 'Sergeant' ||
+        rank == 'Staff Sergeant' ||
+        rank == 'Sergeant First Class' ||
+        rank == 'First Sergeant'
+      );
+    }
+
+    function isValidSoldier(data) {
+      return data.keys().hasAll([
+          'category', 'rank', 'fullName', 'awardTitle', 'awardMonth', 'createdAt', 'updatedAt', 'ownerId'
+        ]) &&
+        data.keys().hasOnly([
+          'category', 'rank', 'fullName', 'awardTitle', 'awardMonth', 'photoDataUrl', 'createdAt', 'updatedAt', 'ownerId'
+        ]) &&
+        data.category is string &&
+        (data.category == 'NCO OF THE MONTH' || data.category == 'PRIVATE OF THE MONTH' || data.category == 'OUTSTANDING SOLDIER') &&
+        isValidRank(data.rank) &&
+        data.fullName is string &&
+        data.fullName.size() >= 1 &&
+        data.fullName.size() <= 120 &&
+        data.awardTitle is string &&
+        data.awardTitle.size() >= 1 &&
+        data.awardTitle.size() <= 80 &&
+        data.awardMonth is string &&
+        data.awardMonth.size() == 7 &&
+        data.awardMonth.matches('^\\d{4}-\\d{2}$') &&
+        isOptionalString(data, 'photoDataUrl', 250000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128;
+    }
+
+    function isValidWeeklyPhoto(data) {
+      return data.keys().hasAll(['dataUrl', 'sortOrder', 'createdAt', 'ownerId']) &&
+        data.keys().hasOnly(['dataUrl', 'weekLabel', 'caption', 'sortOrder', 'createdAt', 'ownerId']) &&
+        data.dataUrl is string &&
+        data.dataUrl.size() >= 10 &&
+        data.dataUrl.size() <= 350000 &&
+        isOptionalString(data, 'weekLabel', 80) &&
+        isOptionalString(data, 'caption', 200) &&
+        data.sortOrder is number &&
+        data.sortOrder >= 0 &&
+        data.sortOrder <= 1000000 &&
+        data.createdAt is timestamp &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'addedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'addedByUid', 'createdAt']) &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 200 &&
+        data.addedByUid is string &&
+        data.addedByUid.size() >= 1 &&
+        data.addedByUid.size() <= 128 &&
+        data.addedByUid == request.auth.uid &&
+        data.createdAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // Public TV Display Collections (No PII; Admin-Only Verified Writes)
+    // ------------------------------------------------------------------
+    match /board_meta/{metaId} {
+      allow get: if isValidId(metaId);
+      allow list: if false;
+      allow create: if isValidId(metaId) &&
+        metaId == 'main' &&
+        isSignedIn() &&
+        isValidBoardMeta(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isValidId(metaId) &&
+        metaId == 'main' &&
+        isSignedIn() &&
+        isValidBoardMeta(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'customLogoDataUrl',
+          'carouselIntervalSec',
+          'autoRefreshMinutes',
+          'sheetsCsvUrl',
+          'marqueeNote',
+          'updatedAt',
+          'updatedByUid'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId);
+      allow list: if true;
+      allow create: if isValidId(announcementId) &&
+        isSignedIn() &&
+        isValidAnnouncement(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isValidId(announcementId) &&
+        isSignedIn() &&
+        isValidAnnouncement(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'tone', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isValidId(announcementId) && isAdmin();
+    }
+
+    match /events/{eventId} {
+      allow get: if isValidId(eventId);
+      allow list: if true;
+      allow create: if isValidId(eventId) &&
+        isSignedIn() &&
+        isValidEvent(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isValidId(eventId) &&
+        isSignedIn() &&
+        isValidEvent(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'date', 'time', 'details', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isValidId(eventId) && isAdmin();
+    }
+
+    match /soldiers/{soldierId} {
+      allow get: if isValidId(soldierId);
+      allow list: if true;
+      allow create: if isValidId(soldierId) &&
+        isSignedIn() &&
+        isValidSoldier(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isValidId(soldierId) &&
+        isSignedIn() &&
+        isValidSoldier(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'rank', 'fullName', 'awardTitle', 'awardMonth', 'photoDataUrl', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isValidId(soldierId) && isAdmin();
+    }
+
+    match /weekly_photos/{photoId} {
+      allow get: if isValidId(photoId);
+      allow list: if true;
+      allow create: if isValidId(photoId) &&
+        isSignedIn() &&
+        isValidWeeklyPhoto(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isValidId(photoId) &&
+        isSignedIn() &&
+        isValidWeeklyPhoto(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['dataUrl', 'weekLabel', 'caption', 'sortOrder']) &&
+        isAdmin();
+      allow delete: if isValidId(photoId) && isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Authorized Administrator Registry (PII Isolated)
+    // ------------------------------------------------------------------
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isSignedIn() && (request.auth.uid == adminId || isRootAdmin());
+      allow list: if isRootAdmin();
+      allow create: if isValidId(adminId) &&
+        isRootAdmin() &&
+        isValidAdminRecord(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(adminId) && isRootAdmin();
+    }
+  }
+}

@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+@theme {
+  --color-mv-red: #D21034;
+  --color-mv-red-deep: #8E0720;
+  --color-mv-green: #007E3A;
+  --color-mv-green-deep: #005929;
+  --color-gold-light: #FFF3B0;
+  --color-gold-mid: #D4AF37;
+  --color-gold-dark: #9A7212;
+
+  --font-display: "Cinzel", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-thaana: "MV Faruma", "Faruma", "Noto Sans Thaana", sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #ffffff;
+    color: #0f172a;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+.font-thaana {
+  font-family: var(--font-thaana);
+}
+
+/* Frosted Liquid Glass Surface */
+.liquid-glass {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(248, 250, 252, 0.78) 100%
+  );
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 12px 32px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+/* Dark Ceremonial Award Surface */
+.liquid-glass-award {
+  background: linear-gradient(
+    162deg,
+    rgba(15, 23, 42, 0.96) 0%,
+    rgba(6, 48, 27, 0.96) 100%
+  );
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  box-shadow:
+    0 14px 30px rgba(15, 23, 42, 0.22),
+    inset 0 1px 0 rgba(255, 243, 176, 0.3);
+}
+
+/* Ornate Metallic Gold Frame with Diagonal Shimmer Sweep */
+.gold-frame {
+  position: relative;
+  padding: 5px;
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    #fff4b8 0%,
+    #d4af37 26%,
+    #8c640c 52%,
+    #f8e28c 76%,
+    #b08316 100%
+  );
+  box-shadow:
+    0 0 22px rgba(212, 175, 55, 0.36),
+    0 10px 22px rgba(0, 0, 0, 0.38),
+    inset 0 0 5px rgba(255, 255, 255, 0.72);
+  overflow: hidden;
+}
+
+.gold-frame::after {
+  content: "";
+  position: absolute;
+  top: -55%;
+  left: -145%;
+  width: 60%;
+  height: 210%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 251, 224, 0.1) 36%,
+    rgba(255, 255, 255, 0.58) 50%,
+    rgba(255, 251, 224, 0.1) 64%,
+    transparent 100%
+  );
+  transform: rotate(24deg);
+  animation: goldShimmerSweep 5.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 10;
+}
+
+@keyframes goldShimmerSweep {
+  0%,
+  56% {
+    transform: translateX(0) rotate(24deg);
+    opacity: 0;
+  }
+  62% {
+    opacity: 1;
+  }
+  96% {
+    transform: translateX(480%) rotate(24deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(480%) rotate(24deg);
+    opacity: 0;
+  }
+}
+
+/* Smooth Scrolling Marquee Ticker */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 42s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Gentle Entrance Animation */
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-panel-in {
+  animation: panelFadeIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Carousel Progress Bar Animation */
+@keyframes slideProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.carousel-progress {
+  transform-origin: left center;
+  animation-name: slideProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-frame::after,
+  .marquee-track,
+  .animate-panel-in,
+  .carousel-progress {
+    animation: none !important;
+  }
+}
+
+/* Subtle Thin Scrollbar for Modal & Mobile Views */
+.slim-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.slim-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.slim-scroll::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.32);
+  border-radius: 999px;
+}
+
+.slim-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.5);
+}

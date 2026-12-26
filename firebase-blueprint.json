@@ -1,0 +1,280 @@
+{
+  "entities": {
+    "BoardMeta": {
+      "title": "BoardMeta",
+      "description": "Global display settings, branding logo, and sync configuration for the MNS Digital Notice Board.",
+      "type": "object",
+      "properties": {
+        "customLogoDataUrl": {
+          "type": "string",
+          "description": "Optional base64 PNG data URL for the custom MNS crest with transparent background.",
+          "maxLength": 200000
+        },
+        "carouselIntervalSec": {
+          "type": "number",
+          "description": "Seconds per slide in the weekly photos carousel (3 to 60)."
+        },
+        "autoRefreshMinutes": {
+          "type": "number",
+          "description": "Minutes between automatic date rollover and Google Sheets CSV checks (1 to 60)."
+        },
+        "sheetsCsvUrl": {
+          "type": "string",
+          "description": "Published Google Sheets CSV URL for optional live event and announcement sync.",
+          "maxLength": 1000
+        },
+        "marqueeNote": {
+          "type": "string",
+          "description": "Optional custom fallback message shown in the bottom scrolling ticker.",
+          "maxLength": 400
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last settings update."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "UID of the administrator who last updated board metadata.",
+          "maxLength": 128
+        }
+      },
+      "required": ["carouselIntervalSec", "autoRefreshMinutes", "updatedAt", "updatedByUid"]
+    },
+    "NoticeAnnouncement": {
+      "title": "NoticeAnnouncement",
+      "description": "General announcement displayed in the left column of the TV notice board.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Concise headline for the announcement.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "body": {
+          "type": "string",
+          "description": "Optional detailed message text.",
+          "maxLength": 800
+        },
+        "tone": {
+          "type": "string",
+          "enum": ["green", "red"],
+          "description": "Priority highlight style."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last modified."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the administrator who created the record.",
+          "maxLength": 128
+        }
+      },
+      "required": ["title", "tone", "createdAt", "updatedAt", "ownerId"]
+    },
+    "UpcomingEvent": {
+      "title": "UpcomingEvent",
+      "description": "Chronologically sorted upcoming event with automatic TODAY, TOMORROW, and UPCOMING status badges.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Event name.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Event date in YYYY-MM-DD format (Maldives time UTC+5).",
+          "maxLength": 10
+        },
+        "time": {
+          "type": "string",
+          "description": "Optional event time in HH:MM format.",
+          "maxLength": 10
+        },
+        "details": {
+          "type": "string",
+          "description": "Optional location, dress code, or notes.",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last modified."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the administrator who created the event.",
+          "maxLength": 128
+        }
+      },
+      "required": ["title", "date", "createdAt", "updatedAt", "ownerId"]
+    },
+    "SoldierAward": {
+      "title": "SoldierAward",
+      "description": "Soldier of the Month or additional outstanding soldier award profile.",
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": ["NCO OF THE MONTH", "PRIVATE OF THE MONTH", "OUTSTANDING SOLDIER"],
+          "description": "Award display category."
+        },
+        "rank": {
+          "type": "string",
+          "enum": [
+            "Private",
+            "Lance Corporal",
+            "Corporal",
+            "Sergeant",
+            "Staff Sergeant",
+            "Sergeant First Class",
+            "First Sergeant"
+          ],
+          "description": "Official Maldives National Service military rank."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the soldier.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "awardTitle": {
+          "type": "string",
+          "description": "Printed award title ribbon.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "awardMonth": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}$",
+          "description": "Award month in YYYY-MM format.",
+          "maxLength": 7
+        },
+        "photoDataUrl": {
+          "type": "string",
+          "description": "Compressed base64 WebP/JPEG portrait data URL.",
+          "maxLength": 250000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last modified."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the administrator who created the award profile.",
+          "maxLength": 128
+        }
+      },
+      "required": ["category", "rank", "fullName", "awardTitle", "awardMonth", "createdAt", "updatedAt", "ownerId"]
+    },
+    "WeeklyPhoto": {
+      "title": "WeeklyPhoto",
+      "description": "Single photograph entry for the weekly highlights slideshow.",
+      "type": "object",
+      "properties": {
+        "dataUrl": {
+          "type": "string",
+          "description": "Compressed base64 WebP/JPEG photograph data URL.",
+          "minLength": 10,
+          "maxLength": 350000
+        },
+        "weekLabel": {
+          "type": "string",
+          "description": "Optional week label such as Week 52 · Dec 2026.",
+          "maxLength": 80
+        },
+        "caption": {
+          "type": "string",
+          "description": "Optional photo caption.",
+          "maxLength": 200
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Ordering weight for slideshow sequence."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when uploaded."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the administrator who uploaded the photo.",
+          "maxLength": 128
+        }
+      },
+      "required": ["dataUrl", "sortOrder", "createdAt", "ownerId"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator registry document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Administrator email address.",
+          "maxLength": 200
+        },
+        "addedByUid": {
+          "type": "string",
+          "description": "UID of the root administrator who granted access.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when access was granted."
+        }
+      },
+      "required": ["email", "addedByUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/board_meta/{metaId}": {
+      "schema": { "$ref": "#/entities/BoardMeta" },
+      "description": "Publicly readable display configuration, logo, and sync settings (single document 'main')."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/NoticeAnnouncement" },
+      "description": "Publicly readable general announcements managed by authorized administrators."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/UpcomingEvent" },
+      "description": "Publicly readable upcoming events with chronological sorting and automatic status calculation."
+    },
+    "/soldiers/{soldierId}": {
+      "schema": { "$ref": "#/entities/SoldierAward" },
+      "description": "Publicly readable Soldier of the Month and outstanding soldier award profiles."
+    },
+    "/weekly_photos/{photoId}": {
+      "schema": { "$ref": "#/entities/WeeklyPhoto" },
+      "description": "Publicly readable weekly training highlight photographs stored individually to respect Firestore's 1 MB document limit."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized administrator UIDs. Contains email PII and is strictly restricted to owner/root-admin reads and root-admin writes."
+    }
+  }
+}
